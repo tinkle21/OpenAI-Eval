@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Image Detector</title>
+  <style>
+    /* ── Reset & base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    /* ── Header ───────────────────────────────────────────────────── */
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #818cf8, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    header p {
+      margin-top: 0.5rem;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      max-width: 520px;
+    }
+
+    /* ── Main card ────────────────────────────────────────────────── */
+    .card {
+      background: #1e2130;
+      border: 1px solid #2d3148;
+      border-radius: 1rem;
+      padding: 2rem;
+      width: 100%;
+      max-width: 640px;
+    }
+
+    /* ── Drop zone ────────────────────────────────────────────────── */
+    #drop-zone {
+      border: 2px dashed #3d4463;
+      border-radius: 0.75rem;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    #drop-zone.drag-over {
+      border-color: #818cf8;
+      background: #252840;
+    }
+    #drop-zone svg { opacity: 0.5; margin-bottom: 0.75rem; }
+    #drop-zone p   { color: #94a3b8; font-size: 0.9rem; }
+    #drop-zone p span { color: #818cf8; font-weight: 600; cursor: pointer; }
+    #file-input { display: none; }
+
+    /* ── Image preview ────────────────────────────────────────────── */
+    #preview-wrap {
+      display: none;
+      margin-top: 1.25rem;
+      position: relative;
+    }
+    #preview-img {
+      width: 100%;
+      max-height: 340px;
+      object-fit: contain;
+      border-radius: 0.5rem;
+      background: #0f1117;
+    }
+    #clear-btn {
+      position: absolute;
+      top: 0.5rem; right: 0.5rem;
+      background: rgba(0,0,0,0.6);
+      border: none;
+      color: #e2e8f0;
+      border-radius: 50%;
+      width: 1.8rem;
+      height: 1.8rem;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #clear-btn:hover { background: rgba(0,0,0,0.85); }
+
+    /* ── Analyse button ───────────────────────────────────────────── */
+    #analyse-btn {
+      display: none;
+      width: 100%;
+      margin-top: 1.25rem;
+      padding: 0.75rem;
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    #analyse-btn:hover   { opacity: 0.88; }
+    #analyse-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── Spinner ──────────────────────────────────────────────────── */
+    #spinner {
+      display: none;
+      margin-top: 1.5rem;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+    .spin {
+      display: inline-block;
+      width: 1.6rem; height: 1.6rem;
+      border: 3px solid #2d3148;
+      border-top-color: #818cf8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 0.5rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Result card ──────────────────────────────────────────────── */
+    #result {
+      display: none;
+      margin-top: 1.5rem;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid #2d3148;
+    }
+
+    /* Verdict banner */
+    #verdict-banner {
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    #verdict-banner.ai   { background: linear-gradient(135deg, #7f1d1d, #991b1b); }
+    #verdict-banner.real { background: linear-gradient(135deg, #14532d, #166534); }
+
+    #verdict-icon { font-size: 2rem; }
+    #verdict-text h2 { font-size: 1.25rem; font-weight: 700; }
+    #verdict-text p  { font-size: 0.85rem; opacity: 0.85; margin-top: 0.1rem; }
+
+    /* Confidence bar */
+    #confidence-wrap {
+      background: #161827;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid #2d3148;
+    }
+    #confidence-wrap label {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    #confidence-bar-bg {
+      margin-top: 0.4rem;
+      height: 0.5rem;
+      background: #2d3148;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    #confidence-bar {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.6s ease;
+    }
+    #confidence-bar.ai   { background: linear-gradient(90deg, #ef4444, #f97316); }
+    #confidence-bar.real { background: linear-gradient(90deg, #22c55e, #16a34a); }
+    #confidence-val {
+      float: right;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      margin-top: -1.1rem;
+    }
+
+    /* Reasoning */
+    #reasoning-wrap {
+      padding: 1rem 1.5rem;
+      background: #161827;
+      border-top: 1px solid #2d3148;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+    #reasoning-wrap strong {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      margin-bottom: 0.4rem;
+    }
+
+    /* Geometric cues badges */
+    #cues-wrap {
+      padding: 1rem 1.5rem;
+      background: #161827;
+      border-top: 1px solid #2d3148;
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .cue-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .cue-badge.ok     { background: #14532d33; color: #4ade80; border: 1px solid #166534; }
+    .cue-badge.issue  { background: #7f1d1d33; color: #f87171; border: 1px solid #991b1b; }
+    .cue-badge.na     { background: #1e293b;   color: #64748b; border: 1px solid #334155; }
+    .cue-badge .dot   { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+
+    /* Signal details table */
+    #signals-wrap {
+      padding: 1rem 1.5rem;
+      background: #161827;
+      border-top: 1px solid #2d3148;
+    }
+    #signals-wrap strong {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      margin-bottom: 0.6rem;
+    }
+    .signal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.4rem 0;
+      border-bottom: 1px solid #1e2130;
+      font-size: 0.85rem;
+      gap: 0.5rem;
+    }
+    .signal-row:last-child { border-bottom: none; }
+    .signal-name  { color: #94a3b8; flex: 0 0 auto; }
+    .signal-detail{ color: #64748b; font-size: 0.78rem; flex: 1; padding: 0 0.5rem; }
+    .signal-score {
+      font-weight: 600;
+      flex: 0 0 auto;
+      min-width: 3.5rem;
+      text-align: right;
+    }
+    .signal-score.low  { color: #4ade80; }
+    .signal-score.mid  { color: #facc15; }
+    .signal-score.high { color: #f87171; }
+
+    /* ── Error ────────────────────────────────────────────────────── */
+    #error-msg {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: #7f1d1d44;
+      border: 1px solid #991b1b;
+      border-radius: 0.5rem;
+      color: #fca5a5;
+      font-size: 0.9rem;
+    }
+
+    /* ── Footer ───────────────────────────────────────────────────── */
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #334155;
+    }
+    footer a { color: #4f6baf; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>AI Image Detector</h1>
+  <p>
+    Upload any image to check whether it was taken by a real camera or generated by AI.
+    Powered by 5 detection strategies — geometry, frequency, metadata, vision AI, and CLIP.
+  </p>
+</header>
+
+<div class="card">
+
+  <!-- Drop zone -->
+  <div id="drop-zone">
+    <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+        d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0L8.5 7.5M12 4l3.5 3.5"/>
+    </svg>
+    <p>Drag &amp; drop an image here, or <span id="browse-link">browse to upload</span></p>
+    <p style="margin-top:0.4rem;font-size:0.78rem;">JPG · PNG · WEBP · up to 16 MB</p>
+    <input type="file" id="file-input" accept="image/*" />
+  </div>
+
+  <!-- Preview -->
+  <div id="preview-wrap">
+    <img id="preview-img" alt="Preview" />
+    <button id="clear-btn" title="Remove image">✕</button>
+  </div>
+
+  <!-- Analyse button -->
+  <button id="analyse-btn">Analyse Image</button>
+
+  <!-- Spinner -->
+  <div id="spinner">
+    <span class="spin"></span>Analysing geometric cues, frequency spectrum, and metadata…
+  </div>
+
+  <!-- Error -->
+  <div id="error-msg"></div>
+
+  <!-- Result -->
+  <div id="result">
+
+    <div id="verdict-banner">
+      <div id="verdict-icon"></div>
+      <div id="verdict-text">
+        <h2 id="verdict-heading"></h2>
+        <p  id="verdict-sub"></p>
+      </div>
+    </div>
+
+    <div id="confidence-wrap">
+      <label>Confidence</label>
+      <span id="confidence-val"></span>
+      <div id="confidence-bar-bg">
+        <div id="confidence-bar"></div>
+      </div>
+    </div>
+
+    <div id="reasoning-wrap">
+      <strong>Why we think so</strong>
+      <span id="reasoning-text"></span>
+    </div>
+
+    <div id="cues-wrap">
+      <!-- Perspective / Lines / Shadows badges injected here -->
+    </div>
+
+    <div id="signals-wrap">
+      <strong>Signal breakdown</strong>
+      <div id="signals-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  Based on <a href="https://arxiv.org/abs/2311.17138" target="_blank">
+  "Shadows Don't Lie and Lines Can't Bend" (CVPR 2024)</a>
+  and 2026 SOTA research. Not a definitive forensic tool.
+</footer>
+
+<script>
+  const dropZone    = document.getElementById('drop-zone');
+  const fileInput   = document.getElementById('file-input');
+  const browseLink  = document.getElementById('browse-link');
+  const previewWrap = document.getElementById('preview-wrap');
+  const previewImg  = document.getElementById('preview-img');
+  const clearBtn    = document.getElementById('clear-btn');
+  const analyseBtn  = document.getElementById('analyse-btn');
+  const spinner     = document.getElementById('spinner');
+  const resultDiv   = document.getElementById('result');
+  const errorMsg    = document.getElementById('error-msg');
+
+  let selectedFile = null;
+
+  // ── File selection helpers ──────────────────────────────────────────
+  function setFile(file) {
+    if (!file || !file.type.startsWith('image/')) {
+      showError('Please select a valid image file.');
+      return;
+    }
+    selectedFile = file;
+    const reader = new FileReader();
+    reader.onload = e => {
+      previewImg.src = e.target.result;
+      previewWrap.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+    analyseBtn.style.display = 'block';
+    resultDiv.style.display  = 'none';
+    errorMsg.style.display   = 'none';
+  }
+
+  function clearFile() {
+    selectedFile = null;
+    previewImg.src = '';
+    previewWrap.style.display = 'none';
+    analyseBtn.style.display  = 'none';
+    resultDiv.style.display   = 'none';
+    errorMsg.style.display    = 'none';
+    fileInput.value = '';
+  }
+
+  browseLink.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) setFile(fileInput.files[0]);
+  });
+  clearBtn.addEventListener('click', clearFile);
+
+  // Drag & drop
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', ()  => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+  });
+
+  // ── Analyse ─────────────────────────────────────────────────────────
+  analyseBtn.addEventListener('click', async () => {
+    if (!selectedFile) return;
+
+    analyseBtn.disabled     = true;
+    spinner.style.display   = 'block';
+    resultDiv.style.display = 'none';
+    errorMsg.style.display  = 'none';
+
+    const formData = new FormData();
+    formData.append('image', selectedFile);
+
+    try {
+      const res  = await fetch('/detect', { method: 'POST', body: formData });
+      const data = await res.json();
+
+      if (!res.ok || data.error) {
+        showError(data.error || 'Server error. Please try again.');
+        return;
+      }
+      renderResult(data);
+    } catch (err) {
+      showError('Network error: ' + err.message);
+    } finally {
+      analyseBtn.disabled   = false;
+      spinner.style.display = 'none';
+    }
+  });
+
+  // ── Render result ────────────────────────────────────────────────────
+  function renderResult(data) {
+    const isAI = data.is_ai_generated;
+    const conf = data.confidence;   // already 0–100
+
+    // Verdict banner
+    const banner = document.getElementById('verdict-banner');
+    banner.className = isAI ? 'ai' : 'real';
+    document.getElementById('verdict-icon').textContent    = isAI ? '🤖' : '📷';
+    document.getElementById('verdict-heading').textContent = isAI ? 'AI-Generated Image' : 'Likely Real Photo';
+    document.getElementById('verdict-sub').textContent     = isAI
+      ? 'Geometric and signal analysis suggests this image was generated by AI.'
+      : 'Geometric and signal analysis is consistent with a real camera photograph.';
+
+    // Confidence bar
+    document.getElementById('confidence-val').textContent = conf + '%';
+    const bar = document.getElementById('confidence-bar');
+    bar.className = 'isAI ? "ai" : "real"';
+    bar.className = isAI ? 'ai' : 'real';
+    bar.style.width = conf + '%';
+
+    // Reasoning
+    document.getElementById('reasoning-text').textContent = data.reasoning_summary;
+
+    // Geometric cue badges
+    const cuesWrap = document.getElementById('cues-wrap');
+    cuesWrap.innerHTML = '';
+    const cueInfo = {
+      perspective: { label: 'Perspective',   ok: 'Consistent',   issue: 'Inconsistent' },
+      lines:       { label: 'Line Geometry', ok: 'Straight',     issue: 'Curved/Wavy'  },
+      shadows:     { label: 'Shadows',       ok: 'Consistent',   issue: 'Inconsistent' },
+    };
+    for (const [key, info] of Object.entries(cueInfo)) {
+      const val = data.geometric_cues[key];
+      const cls = val === 'ok' ? 'ok' : val === 'issue' ? 'issue' : 'na';
+      const lbl = val === 'ok' ? info.ok : val === 'issue' ? info.issue : 'N/A';
+      cuesWrap.innerHTML += `
+        <div class="cue-badge ${cls}">
+          <div class="dot"></div>
+          ${info.label}: ${lbl}
+        </div>`;
+    }
+
+    // Signal breakdown
+    const sigList = document.getElementById('signals-list');
+    sigList.innerHTML = '';
+    for (const [, sig] of Object.entries(data.signals)) {
+      const score = sig.score;
+      const cls   = score < 35 ? 'low' : score < 65 ? 'mid' : 'high';
+      sigList.innerHTML += `
+        <div class="signal-row">
+          <span class="signal-name">${sig.label}</span>
+          <span class="signal-detail">${sig.detail}</span>
+          <span class="signal-score ${cls}">${score}%</span>
+        </div>`;
+    }
+    if (data.clip_score !== null) {
+      const cls = data.clip_score < 35 ? 'low' : data.clip_score < 65 ? 'mid' : 'high';
+      sigList.innerHTML += `
+        <div class="signal-row">
+          <span class="signal-name">CLIP Similarity</span>
+          <span class="signal-detail">Zero-shot CLIP similarity to "AI-generated image" prompt.</span>
+          <span class="signal-score ${cls}">${data.clip_score}%</span>
+        </div>`;
+    }
+
+    resultDiv.style.display = 'block';
+    resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function showError(msg) {
+    errorMsg.textContent   = '⚠ ' + msg;
+    errorMsg.style.display = 'block';
+    spinner.style.display  = 'none';
+  }
+</script>
+</body>
+</html>
