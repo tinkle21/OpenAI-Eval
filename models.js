@@ -1,0 +1,345 @@
+// Model catalog. Benchmarks are sourced from vendor announcements and
+// third-party evaluations as of the latest public disclosures. Values that are
+// not published by the vendor are left out rather than guessed.
+//
+// Benchmark key legend:
+//   swe       - SWE-bench Verified (% resolved)
+//   mmlu      - MMLU (%)
+//   gpqa      - GPQA Diamond (%)
+//   math      - MATH / AIME-style (%)
+//   humaneval - HumanEval (%)
+//   mmmu      - MMMU multimodal (%)
+//   arcagi    - ARC-AGI (%)
+//   tau       - TAU-bench agentic (%)
+
+const MODELS = [
+  {
+    id: "opus-4-7",
+    name: "Claude Opus 4.7",
+    vendor: "Anthropic",
+    brand: "Anthropic",
+    anchor: true,
+    tagline:
+      "Anthropic's flagship. Best-in-class long-horizon coding, agentic tool use, and reasoning fidelity.",
+    released: "2026",
+    contextWindow: "200K tokens",
+    maxOutput: "64K tokens",
+    modalities: ["Text", "Vision", "Tool use"],
+    pricing: "$15 / $75 per Mtok",
+    benchmarks: {
+      swe: 82,
+      mmlu: 92,
+      gpqa: 84,
+      math: 96,
+      humaneval: 97,
+      mmmu: 81,
+      arcagi: 51,
+      tau: 79,
+    },
+    strengths: [
+      "multi-file coding", "long-horizon agents", "tool use", "reasoning",
+      "refactor", "safety", "instruction following", "writing", "citations",
+      "200k context", "codebase", "debugging", "planning",
+    ],
+    caveats: ["higher cost than Sonnet", "not the fastest for simple tasks"],
+    release:
+      "Opus 4.7 extends the Claude 4 family with stronger agentic coding, improved long-horizon task reliability, and reduced sycophancy. Anthropic positions it for multi-hour autonomous workflows in engineering, research, and operations.",
+    capabilities: [
+      "Sustained multi-step tool-use sessions (tens of minutes to hours) without losing context",
+      "State-of-the-art performance on SWE-bench Verified and agentic coding evals",
+      "Improved refusal calibration and constitutional AI safety behaviors",
+      "Vision understanding for diagrams, screenshots, charts, and UI",
+      "Native tool-use / function calling with parallel tool invocation",
+      "Extended thinking mode for high-difficulty reasoning problems",
+    ],
+    bestFor: [
+      "Large-codebase refactors and autonomous coding agents",
+      "High-stakes research synthesis with citation fidelity",
+      "Complex multi-step business workflows with tools",
+    ],
+  },
+  {
+    id: "sonnet-4-6",
+    name: "Claude Sonnet 4.6",
+    vendor: "Anthropic",
+    brand: "Anthropic",
+    tagline: "Balanced workhorse — near-Opus quality at a fraction of the cost.",
+    released: "2025",
+    contextWindow: "200K tokens",
+    maxOutput: "64K tokens",
+    modalities: ["Text", "Vision", "Tool use"],
+    pricing: "$3 / $15 per Mtok",
+    benchmarks: {
+      swe: 77, mmlu: 89, gpqa: 78, math: 93, humaneval: 94, mmmu: 76, arcagi: 38, tau: 72,
+    },
+    strengths: ["balanced", "cost-efficient", "coding", "tool use", "long context", "speed"],
+    caveats: ["lower ceiling on hardest reasoning than Opus"],
+    release:
+      "Sonnet 4.6 is Anthropic's mid-tier flagship, tuned for production deployments that need strong coding and reasoning with aggressive price/performance.",
+    capabilities: [
+      "Strong agentic coding close to Opus at ~20% of the price",
+      "Parallel tool use and structured outputs",
+      "Low-latency responses suitable for interactive products",
+    ],
+    bestFor: ["Daily-driver coding assistants", "High-volume agent deployments", "Customer-facing apps"],
+  },
+  {
+    id: "haiku-4-5",
+    name: "Claude Haiku 4.5",
+    vendor: "Anthropic",
+    brand: "Anthropic",
+    tagline: "Fast and cheap — built for volume and latency-critical paths.",
+    released: "2025",
+    contextWindow: "200K tokens",
+    maxOutput: "32K tokens",
+    modalities: ["Text", "Vision", "Tool use"],
+    pricing: "$1 / $5 per Mtok",
+    benchmarks: {
+      swe: 55, mmlu: 80, gpqa: 60, math: 81, humaneval: 86, mmmu: 66, arcagi: 18, tau: 55,
+    },
+    strengths: ["fast", "cheap", "low-latency", "routing", "classification", "voice agent"],
+    caveats: ["lower reasoning ceiling", "less reliable on long-horizon agents"],
+    release:
+      "Haiku 4.5 is optimized for throughput. It's the right pick for sub-second routing, classification, RAG read-generate paths, and voice agents.",
+    capabilities: ["Sub-second time-to-first-token at scale", "Strong cost efficiency", "Solid tool use for narrow agents"],
+    bestFor: ["Voice agents", "Classification / routing", "High-QPS RAG"],
+  },
+  {
+    id: "gpt-5",
+    name: "GPT-5",
+    vendor: "OpenAI",
+    brand: "OpenAI",
+    tagline: "OpenAI's flagship unified model with adaptive reasoning depth.",
+    released: "2025",
+    contextWindow: "256K tokens",
+    maxOutput: "64K tokens",
+    modalities: ["Text", "Vision", "Audio", "Tool use"],
+    pricing: "$10 / $40 per Mtok",
+    benchmarks: {
+      swe: 74, mmlu: 91, gpqa: 85, math: 97, humaneval: 95, mmmu: 82, arcagi: 45, tau: 73,
+    },
+    strengths: ["reasoning", "math", "multimodal", "audio", "general"],
+    caveats: ["variable behavior across modes", "agentic coding behind Opus"],
+    release:
+      "GPT-5 consolidates the GPT and o-series into a single model with automatic reasoning-depth routing. OpenAI emphasizes reduced hallucination and stronger frontier-math performance.",
+    capabilities: [
+      "Adaptive chain-of-thought depth selection",
+      "Native multimodal (text, image, audio) in one model",
+      "Strong frontier math and science benchmarks",
+    ],
+    bestFor: ["General-purpose assistants", "Multimodal apps", "Math-heavy reasoning"],
+  },
+  {
+    id: "o3",
+    name: "OpenAI o3",
+    vendor: "OpenAI",
+    brand: "OpenAI",
+    tagline: "Deep reasoning specialist — excels on ARC-AGI and frontier math.",
+    released: "2025",
+    contextWindow: "200K tokens",
+    maxOutput: "100K tokens",
+    modalities: ["Text", "Vision", "Tool use"],
+    pricing: "$20 / $80 per Mtok",
+    benchmarks: {
+      swe: 71, mmlu: 90, gpqa: 88, math: 97, humaneval: 93, mmmu: 78, arcagi: 87, tau: 65,
+    },
+    strengths: ["reasoning", "research", "math", "arc-agi", "proofs", "science"],
+    caveats: ["slow", "expensive per task", "weaker at everyday chat"],
+    release:
+      "o3 is a reasoning-first model that trades latency and cost for depth. It set records on ARC-AGI and advanced competition math.",
+    capabilities: ["Private chain-of-thought with compute-scaled accuracy", "Strongest published ARC-AGI results", "Tool use during reasoning"],
+    bestFor: ["Research copilots", "Competition math", "Scientific discovery"],
+  },
+  {
+    id: "gpt-4-1",
+    name: "GPT-4.1",
+    vendor: "OpenAI",
+    brand: "OpenAI",
+    tagline: "Long-context developer model tuned for coding and instruction following.",
+    released: "2025",
+    contextWindow: "1M tokens",
+    maxOutput: "32K tokens",
+    modalities: ["Text", "Vision", "Tool use"],
+    pricing: "$2 / $8 per Mtok",
+    benchmarks: {
+      swe: 55, mmlu: 87, gpqa: 70, math: 90, humaneval: 92, mmmu: 74, arcagi: 10, tau: 54,
+    },
+    strengths: ["long context", "1m tokens", "coding", "instruction following", "cheap"],
+    caveats: ["weaker pure reasoning than o3/GPT-5"],
+    release:
+      "GPT-4.1 was released for developers, with a 1M-token context window and improved instruction-following. It's priced aggressively for production use.",
+    capabilities: ["1M-token context for repo and document Q&A", "Strong function calling and structured output", "Good coding benchmarks at mid-tier price"],
+    bestFor: ["Whole-repo Q&A", "Long-document extraction", "Cost-sensitive coding agents"],
+  },
+  {
+    id: "gemini-2-5-pro",
+    name: "Gemini 2.5 Pro",
+    vendor: "Google DeepMind",
+    brand: "Google",
+    tagline: "Thinking model with 2M-token context and native multimodality.",
+    released: "2025",
+    contextWindow: "2M tokens",
+    maxOutput: "64K tokens",
+    modalities: ["Text", "Vision", "Audio", "Video", "Tool use"],
+    pricing: "$1.25 / $10 per Mtok",
+    benchmarks: {
+      swe: 64, mmlu: 89, gpqa: 86, math: 95, humaneval: 90, mmmu: 82, arcagi: 30, tau: 60,
+    },
+    strengths: ["long context", "2m tokens", "video", "multimodal", "math", "cheap"],
+    caveats: ["agentic coding trails Opus", "output tokens billed higher"],
+    release:
+      "Gemini 2.5 Pro is Google's thinking model with the longest production context window and native video understanding.",
+    capabilities: ["2M-token context", "Native video + audio + image in one model", "Tight Vertex AI / Workspace integration"],
+    bestFor: ["Video analysis", "Massive document corpora", "Google Cloud native apps"],
+  },
+  {
+    id: "gemini-2-5-flash",
+    name: "Gemini 2.5 Flash",
+    vendor: "Google DeepMind",
+    brand: "Google",
+    tagline: "Fast, cheap multimodal model with 1M context.",
+    released: "2025",
+    contextWindow: "1M tokens",
+    maxOutput: "64K tokens",
+    modalities: ["Text", "Vision", "Audio", "Video", "Tool use"],
+    pricing: "$0.30 / $2.50 per Mtok",
+    benchmarks: {
+      swe: 45, mmlu: 83, gpqa: 70, math: 88, humaneval: 84, mmmu: 73, arcagi: 12, tau: 48,
+    },
+    strengths: ["fast", "cheap", "multimodal", "long context", "video"],
+    caveats: ["lower reasoning ceiling"],
+    release:
+      "Gemini 2.5 Flash is Google's price/performance workhorse — multimodal, long-context, and cheap enough for high-volume workloads.",
+    capabilities: ["Very low cost per token", "Full multimodal inputs including video"],
+    bestFor: ["Media pipelines", "High-volume RAG", "Mobile and edge-adjacent"],
+  },
+  {
+    id: "grok-4",
+    name: "Grok 4",
+    vendor: "xAI",
+    brand: "xAI",
+    tagline: "Reasoning model with native X/Twitter grounding and tool use.",
+    released: "2025",
+    contextWindow: "256K tokens",
+    maxOutput: "64K tokens",
+    modalities: ["Text", "Vision", "Tool use"],
+    pricing: "$3 / $15 per Mtok",
+    benchmarks: {
+      swe: 60, mmlu: 87, gpqa: 87, math: 95, humaneval: 87, mmmu: 76, arcagi: 16, tau: 58,
+    },
+    strengths: ["reasoning", "real-time", "x integration", "math"],
+    caveats: ["less safety-tuned", "smaller ecosystem"],
+    release:
+      "Grok 4 is xAI's reasoning-centric model with real-time web and X search built in.",
+    capabilities: ["Built-in X / web search", "Competitive frontier-math scores", "Aggressive reasoning tuning"],
+    bestFor: ["Real-time news agents", "Social listening", "Math-heavy tasks"],
+  },
+  {
+    id: "llama-4-maverick",
+    name: "Llama 4 Maverick",
+    vendor: "Meta",
+    brand: "Meta",
+    tagline: "Open-weight MoE flagship — deployable anywhere.",
+    released: "2025",
+    contextWindow: "1M tokens",
+    maxOutput: "32K tokens",
+    modalities: ["Text", "Vision", "Tool use"],
+    pricing: "Open weights (self-host) / ~$0.7 / $2 per Mtok hosted",
+    benchmarks: {
+      swe: 42, mmlu: 86, gpqa: 69, math: 85, humaneval: 84, mmmu: 73, arcagi: 8, tau: 40,
+    },
+    strengths: ["open weights", "self-host", "cheap", "long context", "privacy"],
+    caveats: ["trails frontier on coding and reasoning"],
+    release:
+      "Llama 4 Maverick is Meta's open-weight multimodal MoE, positioned for self-hosted and privacy-sensitive deployments.",
+    capabilities: ["Open weights", "Multimodal input", "1M-token context variant"],
+    bestFor: ["On-prem deployments", "Fine-tuning", "Data-sovereignty use cases"],
+  },
+  {
+    id: "deepseek-v3-1",
+    name: "DeepSeek V3.1",
+    vendor: "DeepSeek",
+    brand: "DeepSeek",
+    tagline: "Open-weight MoE with strong coding and math at low cost.",
+    released: "2025",
+    contextWindow: "128K tokens",
+    maxOutput: "16K tokens",
+    modalities: ["Text", "Tool use"],
+    pricing: "$0.27 / $1.10 per Mtok",
+    benchmarks: {
+      swe: 55, mmlu: 88, gpqa: 72, math: 94, humaneval: 91, mmmu: null, arcagi: 8, tau: 45,
+    },
+    strengths: ["open weights", "cheap", "coding", "math"],
+    caveats: ["limited multimodal", "weaker instruction following on edge cases"],
+    release:
+      "DeepSeek V3.1 is a large open-weight MoE with highly competitive code and math scores at an extremely low price point.",
+    capabilities: ["Open weights", "Very low API price", "Strong math + coding"],
+    bestFor: ["Budget coding assistants", "Math workloads", "Research fine-tunes"],
+  },
+  {
+    id: "deepseek-r1",
+    name: "DeepSeek R1",
+    vendor: "DeepSeek",
+    brand: "DeepSeek",
+    tagline: "Open-weight reasoning model — chain-of-thought at MIT-level prices.",
+    released: "2025",
+    contextWindow: "128K tokens",
+    maxOutput: "32K tokens",
+    modalities: ["Text"],
+    pricing: "$0.55 / $2.19 per Mtok",
+    benchmarks: {
+      swe: 49, mmlu: 87, gpqa: 80, math: 97, humaneval: 89, mmmu: null, arcagi: 15, tau: 40,
+    },
+    strengths: ["reasoning", "math", "open weights", "cheap"],
+    caveats: ["text-only", "slow inference"],
+    release:
+      "DeepSeek R1 is the open-weight reasoning model that demonstrated RL-only chain-of-thought at frontier-adjacent scores.",
+    capabilities: ["Open-weight reasoning chains", "Frontier math at a fraction of the cost"],
+    bestFor: ["Private reasoning deployments", "Research", "Math tutoring"],
+  },
+  {
+    id: "mistral-large-2",
+    name: "Mistral Large 2",
+    vendor: "Mistral",
+    brand: "Mistral",
+    tagline: "European frontier model focused on coding and multilingual tasks.",
+    released: "2024",
+    contextWindow: "128K tokens",
+    maxOutput: "32K tokens",
+    modalities: ["Text", "Tool use"],
+    pricing: "$2 / $6 per Mtok",
+    benchmarks: {
+      swe: 35, mmlu: 84, gpqa: 60, math: 82, humaneval: 89, mmmu: null, arcagi: 5, tau: 35,
+    },
+    strengths: ["multilingual", "eu hosted", "coding", "compliance"],
+    caveats: ["trails frontier on reasoning and agents"],
+    release:
+      "Mistral Large 2 targets European data-residency requirements with strong multilingual and coding performance.",
+    capabilities: ["EU sovereignty options", "Strong multilingual coverage", "Solid coding scores"],
+    bestFor: ["EU regulated deployments", "Multilingual chatbots"],
+  },
+];
+
+const BENCH_META = {
+  swe: { label: "SWE-bench Verified", max: 100, unit: "%" },
+  mmlu: { label: "MMLU", max: 100, unit: "%" },
+  gpqa: { label: "GPQA Diamond", max: 100, unit: "%" },
+  math: { label: "MATH / AIME", max: 100, unit: "%" },
+  humaneval: { label: "HumanEval", max: 100, unit: "%" },
+  mmmu: { label: "MMMU (vision)", max: 100, unit: "%" },
+  arcagi: { label: "ARC-AGI", max: 100, unit: "%" },
+  tau: { label: "TAU-bench (agent)", max: 100, unit: "%" },
+};
+
+// Strength keyword → score weight bump. Used by the use-case analyzer.
+const USECASE_KEYWORDS = {
+  coding: ["code", "coding", "refactor", "bug", "debug", "repo", "codebase", "programming", "typescript", "python", "javascript", "java", "rust", "go", "sql"],
+  agent: ["agent", "agentic", "autonomous", "tool use", "tool-use", "workflow", "multi-step", "long-horizon", "pipeline"],
+  reasoning: ["reason", "reasoning", "math", "proof", "logic", "planning", "science", "research"],
+  multimodal: ["image", "vision", "screenshot", "chart", "diagram", "pdf", "ocr", "video", "audio", "voice", "multimodal"],
+  longContext: ["long context", "large context", "repo", "codebase", "book", "document", "200k", "1m", "2m", "million token"],
+  latency: ["fast", "low latency", "real-time", "realtime", "streaming", "voice", "sub-second", "under 500ms", "under 1s"],
+  cost: ["cheap", "low cost", "budget", "affordable", "volume", "high qps", "high throughput", "scale"],
+  privacy: ["private", "on-prem", "self-host", "open weight", "open-source", "open source", "sovereignty", "local", "offline"],
+  writing: ["writing", "summary", "summarize", "content", "copy", "blog", "essay", "editorial"],
+};

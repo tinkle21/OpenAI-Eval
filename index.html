@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opus 4.7 vs. The World — Model Comparison</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark">◆</span>
+      <h1>Opus 4.7 vs. The World</h1>
+    </div>
+    <nav class="header-nav">
+      <a href="#compare">Compare</a>
+      <a href="#usecase">Use-Case</a>
+      <a href="#catalog">Catalog</a>
+      <a href="#about">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h2>Benchmark any model against <span class="accent">Claude Opus 4.7</span>.</h2>
+      <p class="subtitle">
+        Opus 4.7 is anchored on the left. Swipe, filter, or pick by brand on the
+        right. Dig into each model's sub-page, or describe a use case to get a
+        tailored Opus-4.7 comparison.
+      </p>
+    </section>
+
+    <section id="compare" class="compare">
+      <div class="pane anchor-pane" id="anchorPane"></div>
+
+      <div class="pane challenger-pane">
+        <div class="challenger-controls">
+          <div class="filters">
+            <label>
+              <span>Brand</span>
+              <select id="brandFilter">
+                <option value="all">All brands</option>
+              </select>
+            </label>
+            <label>
+              <span>Model</span>
+              <select id="modelSelect"></select>
+            </label>
+          </div>
+          <div class="brand-chips" id="brandChips"></div>
+        </div>
+
+        <div class="card-deck" id="cardDeck">
+          <button class="nav-btn nav-left" id="prevBtn" aria-label="Previous model">‹</button>
+          <div class="card-viewport" id="cardViewport">
+            <div class="card-track" id="cardTrack"></div>
+          </div>
+          <button class="nav-btn nav-right" id="nextBtn" aria-label="Next model">›</button>
+        </div>
+
+        <div class="deck-hint">Swipe or drag the card · Use ← → keys · Click a card to open its sub-page</div>
+      </div>
+    </section>
+
+    <section id="usecase" class="usecase">
+      <div class="usecase-head">
+        <h3>Rethink it for <em>your</em> use case</h3>
+        <p>Type the job, workflow, or benchmark you care about. The system
+          rethinks it, scores both models on it, and returns a verdict
+          anchored on Opus 4.7.</p>
+      </div>
+      <div class="usecase-form">
+        <textarea id="usecaseInput" rows="3"
+          placeholder="e.g. multi-file Python refactor with 200k-token repo context, or: medical literature review with citation fidelity, or: real-time voice agent under 500ms latency..."></textarea>
+        <div class="usecase-row">
+          <select id="usecaseChallenger"></select>
+          <button id="usecaseRun">Rethink &amp; Compare</button>
+          <button id="usecaseClear" class="ghost">Clear</button>
+        </div>
+      </div>
+      <div class="usecase-result" id="usecaseResult"></div>
+    </section>
+
+    <section id="catalog" class="catalog">
+      <h3>Full model catalog</h3>
+      <p class="muted">Every model currently tracked. Click any row to open its sub-page.</p>
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </section>
+
+    <section id="about" class="about">
+      <h3>How the comparison works</h3>
+      <div class="about-grid">
+        <div>
+          <h4>Anchor — Opus 4.7</h4>
+          <p>Opus 4.7 is Anthropic's flagship. The left pane carries a
+          compiled public-context profile: headline benchmarks, notable
+          capabilities, pricing, and release notes. It never moves.</p>
+        </div>
+        <div>
+          <h4>Challenger — anything else</h4>
+          <p>The right pane is a swipe deck. Filter by brand, pick by name,
+          or keyboard-step through. Each card exposes a sub-page with the
+          vendor's own release brief and deep benchmark detail.</p>
+        </div>
+        <div>
+          <h4>Use-case rethink</h4>
+          <p>Beyond fixed benchmarks, describe your workload. The analyzer
+          re-weights each model's strengths against the words you used and
+          scores the match out of 100, anchored on Opus 4.7.</p>
+        </div>
+      </div>
+      <p class="disclaimer">Benchmark numbers reflect public disclosures from
+        vendor announcements and third-party evaluations as of the latest
+        update. Verify against the vendor's own current documentation before
+        making procurement decisions.</p>
+    </section>
+  </main>
+
+  <!-- Sub-page / model detail modal -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <span>Built to compare. Anchored on Claude Opus 4.7.</span>
+  </footer>
+
+  <script src="models.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
